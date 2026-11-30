@@ -13,6 +13,7 @@
   const FILAS = {};
   for (const s of CRONOGRAMA) for (const f of s.filas) FILAS[f.id] = { semana: s.semana, ...f };
   let conectado = true;
+  let errorServidor = '';
   const filtros = { estado: 'todas', texto: '', desde: 1, hasta: TOTAL_SEMANAS };
 
   const $ = (id) => document.getElementById(id);
@@ -150,7 +151,7 @@
   function renderSync() {
     const el = $('sync');
     if (!conectado) {
-      el.textContent = 'Sin conexión con el servidor. Los cambios no se están guardando.';
+      el.textContent = errorServidor || 'Sin conexión con el servidor. Los cambios no se están guardando.';
       el.classList.add('error');
     } else if (ultimaSync) {
       el.textContent = 'Sincronizado ' + ultimaSync.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
@@ -176,6 +177,10 @@
   }
 
   // ---------- Servidor ----------
+  async function mensajeError(r) {
+    try { return (await r.json()).mensaje || ''; } catch { return ''; }
+  }
+
   function aplicarEstado(datos) {
     checks = datos.checks || {};
     historial = datos.historial || [];
@@ -184,12 +189,14 @@
   async function cargar() {
     try {
       const r = await fetch('/api/estado', { cache: 'no-store' });
-      if (!r.ok) throw new Error();
+      if (!r.ok) throw new Error(await mensajeError(r));
       aplicarEstado(await r.json());
       conectado = true;
+      errorServidor = '';
       ultimaSync = new Date();
-    } catch {
+    } catch (e) {
       conectado = false;
+      errorServidor = e.message;
     }
     render();
   }
@@ -205,14 +212,16 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, done }),
       });
-      if (!r.ok) throw new Error();
+      if (!r.ok) throw new Error(await mensajeError(r));
       aplicarEstado(await r.json());
       conectado = true;
+      errorServidor = '';
       ultimaSync = new Date();
-    } catch {
+    } catch (e) {
       checks = anterior;
       conectado = false;
-      aviso('No se pudo guardar el cambio. Revisa la conexión e inténtalo de nuevo.');
+      errorServidor = e.message;
+      aviso('No se pudo guardar el cambio. ' + (e.message || 'Revisa la conexión e inténtalo de nuevo.'));
     }
     render();
   }

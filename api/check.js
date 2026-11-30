@@ -1,5 +1,5 @@
 // POST /api/check { id, done } — función de Vercel.
-const { cambiar, esValido } = require('../lib/almacen.js');
+const { cambiar, esValido, errorRespuesta } = require('../lib/almacen.js');
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -14,6 +14,7 @@ module.exports = async (req, res) => {
     res.status(200).json(await cambiar(id, done));
   } catch (e) {
     console.error(e);
-    res.status(500).json({ error: 'No se pudo guardar' });
+    const { codigo, cuerpo: error } = errorRespuesta(e);
+    res.status(codigo).json(error);
   }
 };
