@@ -4,6 +4,6 @@
   "description": "Cronograma con checklist y porcentaje de avance del proyecto Akampar",
   "private": true,
   "scripts": {
-    "start": "node server.js"
+    "start": "node servidor-local.js"
   }
 }

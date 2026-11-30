@@ -28,4 +28,4 @@ Abre http://localhost:3000. Los checks se guardan en `data/estado.json`.
 - `public/`: la página (`index.html`, `styles.css`, `app.js`) y los datos del cronograma (`cronograma.js`).
 - `api/`: funciones de Vercel (`GET /api/estado`, `POST /api/check`).
 - `lib/almacen.js`: guarda en Upstash Redis si hay variables de entorno; si no, en `data/estado.json`.
-- `server.js`: servidor local con la misma API.
+- `servidor-local.js`: servidor local (Vercel no lo usa) con la misma API.
