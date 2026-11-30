@@ -1,0 +1,9 @@
+{
+  "name": "cronograma-akampar",
+  "version": "1.0.0",
+  "description": "Cronograma con checklist y porcentaje de avance del proyecto Akampar",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  }
+}
